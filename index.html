@@ -1,1 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Christmas Gift Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Press Start 2P for arcade UI, Quicksand for readable cozy body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #141126;
+      --cream: #fdf6e3;
+      --pink: #ff4d6d;
+      --gold: #ffd166;
+      --mint: #06d6a0;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-night);
+      color: var(--cream);
+      font-family: 'Quicksand', sans-serif;
+      touch-action: manipulation;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .safe-pad-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+    .safe-pad-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+    /* Cozy retro parchment card */
+    .retro-card {
+      background-color: var(--cream);
+      color: #1a162b;
+      border: 4px solid #1a162b;
+      border-radius: 14px;
+      box-shadow: 0 8px 0 #1a162b, 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Arcade buttons */
+    .btn-arcade {
+      font-family: 'Press Start 2P', monospace;
+      background: linear-gradient(180deg, #ff6b81 0%, #ff4d6d 100%);
+      color: #ffffff;
+      border: 3px solid #1a162b;
+      border-radius: 10px;
+      box-shadow: 0 5px 0 #1a162b;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .btn-arcade:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1a162b;
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, #3c3468 0%, #2b2250 100%);
+      color: #fdf6e3;
+    }
+    .btn-mint {
+      background: linear-gradient(180deg, #2ee6b3 0%, #06d6a0 100%);
+      color: #1a162b;
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      z-index: 90;
+      pointer-events: none;
+      animation: confettiFall 2.8s linear forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.28s ease-out forwards; }
+
+    @keyframes jumpHappy {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      40% { transform: translateY(-24px) scaleY(1.06); }
+      60% { transform: translateY(-24px) scaleY(1.06); }
+      85% { transform: translateY(2px) scaleY(0.95); }
+    }
+    .animate-jump { animation: jumpHappy 0.65s ease-in-out infinite; }
+    .animate-jump-delay { animation: jumpHappy 0.65s ease-in-out 0.16s infinite; }
+
+    /* Background Stars */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Memory Match 3D Flip Cards */
+    .memory-card {
+      aspect-ratio: 1 / 1;
+      perspective: 700px;
+      cursor: pointer;
+    }
+    .memory-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s;
+      transform-style: preserve-3d;
+    }
+    .memory-card.flipped .memory-inner,
+    .memory-card.matched .memory-inner {
+      transform: rotateY(180deg);
+    }
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      border: 3px solid #1a162b;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .memory-front {
+      background: linear-gradient(135deg, #ff4d6d 0%, #c92a4a 100%);
+      color: #ffd166;
+    }
+    .memory-back {
+      background: #2b2250;
+      transform: rotateY(180deg);
+    }
+    .memory-card.matched .memory-back {
+      border-color: #06d6a0;
+      box-shadow: 0 0 12px rgba(6, 214, 160, 0.55);
+    }
+
+    /* Custom Scrollbar for Editor */
+    .custom-scroll::-webkit-scrollbar { width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f2e5c6; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #1a162b; border-radius: 4px; }
+  </style>
+</head>
+<body class="relative min-h-screen w-full overflow-x-hidden">
+
+  <!-- Animated Winter Sky Background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Persistent Top HUD Bar -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-3 sm:px-5 safe-pad-top py-2 flex items-center justify-between pointer-events-none">
+    <!-- Left Controls: Back Button & Progress Indicator -->
+    <div id="hud-progress" class="pointer-events-auto flex items-center gap-2 bg-[#141126]/85 border-2 border-[#fdf6e3]/40 rounded-lg px-2.5 py-1.5 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+      <button id="btn-hud-back" title="Go Back" class="font-pixel text-[9px] sm:text-[10px] text-[#fdf6e3] hover:text-[#ff4d6d] pr-1.5 border-r border-[#fdf6e3]/30">◀</button>
+      <span id="hud-level-label" class="font-pixel text-[9px] sm:text-[10px] text-[#ffd166]">LVL 1/4</span>
+      <div class="w-16 sm:w-28 h-2.5 bg-[#2b2250] rounded border border-[#fdf6e3]/40 overflow-hidden">
+        <div id="hud-progress-bar" class="h-full bg-[#ff4d6d] transition-all duration-300" style="width: 15%"></div>
+      </div>
+    </div>
+
+    <!-- Top Right Controls: Customize (hidden by default for gift recipient) & Audio Toggle -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-open-editor-top" title="Customize Game" class="hidden w-10 h-10 rounded-lg bg-[#141126]/85 border-2 border-[#fdf6e3]/60 text-[#ffd166] items-center justify-center hover:bg-[#2b2250] transition shadow-md">
+        <span class="text-base leading-none">⚙</span>
+      </button>
+      <button id="btn-audio-toggle" title="Toggle 8-Bit Music & SFX" class="w-10 h-10 rounded-lg bg-[#141126]/85 border-2 border-[#fdf6e3]/60 text-[#fdf6e3] flex items-center justify-center hover:bg-[#2b2250] transition shadow-md">
+        <span id="audio-icon" class="font-pixel text-xs">♪</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Screen Container -->
+  <main id="app-container" class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-3 sm:px-6 pt-16 safe-pad-bottom">
+
+    <!-- ==================== STAGE -1: PASSWORD LOCK SCREEN ==================== -->
+    <section id="screen-lock" class="hidden w-full max-w-sm flex-col items-center text-center animate-pop">
+      <div class="retro-card w-full p-6 border-4 border-[#1a162b]">
+        <div class="text-4xl mb-2">🔒</div>
+        <p class="font-pixel text-[9px] text-[#ff4d6d] mb-2">★ SECRET GIFT ★</p>
+        <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-3 leading-relaxed">
+          ENTER PASSWORD
+        </h2>
+        <p class="text-xs font-semibold text-[#1a162b]/80 mb-4 leading-relaxed">
+          Hint: What's our special call sign for each other? Only my favorite person knows! ♥
+        </p>
+        <input id="lock-password-input" type="password" placeholder="Secret password..." class="w-full px-3 py-2.5 mb-2 border-3 border-[#1a162b] rounded-lg bg-white text-center text-sm font-bold text-[#1a162b] focus:outline-none focus:border-[#ff4d6d]" />
+        <p id="lock-error-msg" class="hidden text-[11px] font-bold text-[#c92a4a] mb-3">Oops! Try again, baby! ♥</p>
+        <button id="btn-unlock-game" class="btn-arcade w-full py-3.5 text-xs">UNLOCK ♥</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 0: TITLE SCREEN ==================== -->
+    <section id="screen-title" class="w-full max-w-md md:max-w-lg flex flex-col items-center text-center animate-pop">
+      <div class="inline-block px-3 py-1 mb-3 rounded bg-[#ff4d6d] border-2 border-[#1a162b] font-pixel text-[9px] sm:text-[10px] text-white shadow-md tracking-wider">
+        ★ CHRISTMAS EDITION ★
+      </div>
+      <h1 id="title-main-heading" class="font-pixel text-2xl sm:text-3xl md:text-4xl leading-snug text-[#ffd166] drop-shadow-[0_4px_0_#1a162b] mb-2">
+        MICH &amp; LILI
+      </h1>
+      <p id="title-subtitle" class="font-pixel text-[10px] sm:text-xs text-[#fdf6e3] opacity-90 mb-6 tracking-wide">
+        OUR CHRISTMAS ADVENTURE
+      </p>
+
+      <!-- Couple Pixel Art Stage (Two Girls Holding Hands) -->
+      <div class="flex items-end justify-center gap-2 sm:gap-4 mb-7 animate-float">
+        <div id="title-char-p1" title="Tap for a secret note!" class="w-24 h-28 sm:w-28 sm:h-32 md:w-32 md:h-36 cursor-pointer active:scale-95 transition"></div>
+        <div class="mb-12 text-2xl sm:text-3xl animate-pulse">💕</div>
+        <div id="title-char-p2" title="Tap for a secret note!" class="w-24 h-28 sm:w-28 sm:h-32 md:w-32 md:h-36 cursor-pointer active:scale-95 transition"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex flex-col w-full max-w-[280px] gap-4">
+        <button id="btn-start-game" class="btn-arcade w-full py-4 text-xs sm:text-sm">
+          START GAME ▶
+        </button>
+        <button id="btn-customize-title" class="hidden btn-arcade btn-secondary w-full py-3 text-[10px] sm:text-xs">
+          ⚙ CUSTOMIZE
+        </button>
+      </div>
+
+      <p id="secret-footer-trigger" class="mt-7 text-[11px] text-[#fdf6e3]/75 max-w-xs cursor-pointer select-none">
+        Made with love for Christmas <span class="text-[#ff4d6d]">♥</span>
+      </p>
+    </section>
+
+    <!-- ==================== STAGE 1: LEVEL 1 - CATCH THE HEARTS ==================== -->
+    <section id="screen-level1" class="hidden w-full max-w-md md:max-w-lg flex-col items-center">
+      <div class="retro-card w-full p-3 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="font-pixel text-[9px] text-[#ff4d6d]">LEVEL 1</p>
+            <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b]">Catch the Hearts</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <div id="l1-lives" class="font-pixel text-[10px] text-[#ff4d6d] tracking-tighter">♥♥♥♥♥</div>
+            <div class="bg-[#1a162b] text-[#ffd166] font-pixel text-[10px] px-2.5 py-1.5 rounded-md border-2 border-[#1a162b]">
+              ♥ <span id="l1-score">0</span>/10
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-[#1a162b]/80 mb-2 font-semibold">
+          Catch 10 falling hearts! Avoid the grumpy snow clouds.
+        </p>
+
+        <!-- Game Canvas Wrapper -->
+        <div class="relative w-full h-[320px] sm:h-[380px] bg-[#1e193b] border-4 border-[#1a162b] rounded-lg overflow-hidden touch-none">
+          <canvas id="l1-canvas" class="w-full h-full block"></canvas>
+          <div id="l1-overlay" class="absolute inset-0 bg-[#141126]/75 flex flex-col items-center justify-center p-4 text-center">
+            <p id="l1-ready-text" class="font-pixel text-xs text-[#ffd166] mb-3">READY, CHLOE?</p>
+            <p id="l1-sub-text" class="text-xs text-[#fdf6e3] mb-4 leading-relaxed">Use arrows, mouse, touch-drag, or the buttons below!</p>
+            <button id="btn-l1-start" class="btn-arcade px-5 py-3 text-xs">PLAY ▶</button>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div class="flex items-center justify-center gap-4 mt-3">
+          <button id="l1-left-btn" class="btn-arcade btn-secondary flex-1 py-3 text-sm" aria-label="Move Left">◀</button>
+          <button id="l1-right-btn" class="btn-arcade btn-secondary flex-1 py-3 text-sm" aria-label="Move Right">▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Memory #1 Unlock Modal (after Level 1) -->
+    <section id="screen-memory1" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-4 sm:p-6 text-center">
+        <p class="font-pixel text-[9px] text-[#ff4d6d] mb-1">★ MEMORY #1 UNLOCKED ★</p>
+        <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-3">Our First Concert Together</h2>
+        <div id="memory1-img-wrap" class="w-full h-48 sm:h-56 bg-[#1e193b] border-4 border-[#1a162b] rounded-lg overflow-hidden mb-3 flex items-center justify-center"></div>
+        <p id="memory1-caption" class="text-xs sm:text-sm font-semibold text-[#1a162b] mb-4 leading-relaxed"></p>
+        <button id="btn-memory1-next" class="btn-arcade w-full py-3.5 text-xs">NEXT LEVEL ▶</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: LEVEL 2 - QUIZ ==================== -->
+    <section id="screen-level2" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="font-pixel text-[9px] text-[#ff4d6d]">LEVEL 2</p>
+            <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b]">How Well Do You Know Me?</h2>
+          </div>
+          <div class="bg-[#1a162b] text-[#ffd166] font-pixel text-[10px] px-2.5 py-1.5 rounded-md">
+            Q<span id="l2-q-num">1</span>/4
+          </div>
+        </div>
+        <p id="l2-question" class="text-sm sm:text-base font-bold text-[#1a162b] mb-4 leading-relaxed"></p>
+        <div id="l2-options" class="flex flex-col gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: LEVEL 3 - MEMORY MATCH ==================== -->
+    <section id="screen-level3" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="font-pixel text-[9px] text-[#ff4d6d]">LEVEL 3</p>
+            <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b]">Memory Match</h2>
+          </div>
+          <div class="bg-[#1a162b] text-[#ffd166] font-pixel text-[10px] px-2.5 py-1.5 rounded-md">
+            <span id="l3-pairs">0</span>/6
+          </div>
+        </div>
+        <p class="text-xs text-[#1a162b]/80 mb-3 font-semibold">Match all 6 of our favorite moments together!</p>
+        <div id="l3-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: LEVEL 4 - SCRATCH CARD ==================== -->
+    <section id="screen-level4" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-4 sm:p-6 text-center">
+        <p class="font-pixel text-[9px] text-[#ff4d6d] mb-1">LEVEL 4</p>
+        <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-2">Scratch Card Surprise</h2>
+        <p class="text-xs text-[#1a162b]/80 mb-3 font-semibold">Scratch the pixel foil to reveal a hidden message!</p>
+
+        <div class="relative w-full h-44 sm:h-48 rounded-lg border-4 border-[#1a162b] overflow-hidden bg-[#ffe5ec] flex flex-col items-center justify-center p-4 mb-4 touch-none">
+          <div id="l4-pixel-couple" class="flex items-end justify-center gap-2 mb-2"></div>
+          <p id="l4-secret-text" class="text-xs sm:text-sm font-bold text-[#1a162b] leading-relaxed"></p>
+          <canvas id="l4-canvas" class="absolute inset-0 w-full h-full cursor-pointer transition-opacity duration-500"></canvas>
+        </div>
+
+        <button id="btn-l4-next" class="hidden btn-arcade w-full py-3.5 text-xs">FINAL BOSS ▶</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: FINAL BOSS - STARLIGHT LOVE ==================== -->
+    <section id="screen-boss" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-3 sm:p-5">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="font-pixel text-[9px] text-[#ff4d6d]">FINAL BOSS</p>
+            <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b]">Defeat "Grumpy"</h2>
+          </div>
+          <div id="boss-player-lives" class="font-pixel text-[10px] text-[#ff4d6d] tracking-tighter">♥♥♥♥♥</div>
+        </div>
+
+        <!-- Boss HP Bar -->
+        <div class="mb-2">
+          <div class="flex justify-between font-pixel text-[8px] text-[#1a162b] mb-1">
+            <span>GRUMPY HP</span>
+            <span id="boss-hp-text">100 / 100</span>
+          </div>
+          <div class="w-full h-3 bg-[#1a162b] rounded overflow-hidden border-2 border-[#1a162b]">
+            <div id="boss-hp-bar" class="h-full bg-[#ff4d6d] transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Battle Canvas -->
+        <div class="relative w-full h-[260px] sm:h-[300px] bg-[#141126] border-4 border-[#1a162b] rounded-lg overflow-hidden touch-none">
+          <canvas id="boss-canvas" class="w-full h-full block"></canvas>
+          <div id="boss-overlay" class="absolute inset-0 bg-[#141126]/80 flex flex-col items-center justify-center p-4 text-center">
+            <p id="boss-overlay-title" class="font-pixel text-xs text-[#ffd166] mb-2">STARLIGHT LOVE</p>
+            <p id="boss-intro-names" class="text-xs text-[#fdf6e3] mb-4 leading-relaxed"></p>
+            <button id="btn-boss-start" class="btn-arcade px-5 py-3 text-xs">FIGHT ▶</button>
+          </div>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div class="flex items-center justify-center gap-4 mt-3">
+          <button id="boss-up-btn" class="btn-arcade btn-secondary flex-1 py-3 text-sm" aria-label="Move Up">▲</button>
+          <button id="boss-down-btn" class="btn-arcade btn-secondary flex-1 py-3 text-sm" aria-label="Move Down">▼</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: THE LETTER & SURPRISE QUESTION ==================== -->
+    <section id="screen-boss-victory" class="hidden w-full max-w-md md:max-w-lg flex-col items-center text-center animate-pop">
+      <div class="retro-card w-full p-5 sm:p-6">
+        <p class="font-pixel text-[9px] text-[#06d6a0] mb-2">★ VICTORY! ★</p>
+        <h2 class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-3">GRUMPY DEFEATED!</h2>
+        <div class="flex items-end justify-center gap-4 my-5 h-32">
+          <div id="victory-char-p1" class="w-20 h-24 animate-jump"></div>
+          <div class="text-3xl mb-10 animate-pulse">💖</div>
+          <div id="victory-char-p2" class="w-20 h-24 animate-jump-delay"></div>
+        </div>
+        <p class="text-sm font-bold text-[#1a162b] mb-5 leading-relaxed">
+          Yey! We beat Grumpy together! Nothing can stop us—I love you so much! ♥
+        </p>
+        <button id="btn-victory-next" class="btn-arcade w-full py-3.5 text-xs">A LITTLE SURPRISE FOR YOU ✨</button>
+      </div>
+    </section>
+
+    <section id="screen-letter" class="hidden w-full max-w-md md:max-w-lg flex-col items-center animate-pop">
+      <div class="retro-card w-full p-5 sm:p-6">
+        <p class="font-pixel text-[9px] text-[#ff4d6d] text-center mb-2">✨ A LITTLE SURPRISE FOR YOU</p>
+        <div id="letter-body" class="text-xs sm:text-sm font-semibold text-[#1a162b] whitespace-pre-line leading-relaxed min-h-[160px] mb-5"></div>
+        <button id="btn-letter-next" class="hidden btn-arcade w-full py-3.5 text-xs">ONE LAST QUESTION ▶</button>
+      </div>
+    </section>
+
+    <section id="screen-question" class="hidden w-full max-w-md md:max-w-lg flex-col items-center text-center animate-pop">
+      <div class="retro-card w-full p-5 sm:p-6">
+        <p class="font-pixel text-[9px] text-[#ff4d6d] mb-2">★ SURPRISE QUESTION ★</p>
+        <div class="flex items-end justify-center gap-3 mb-4">
+          <div id="question-char-p1" class="w-16 h-20"></div>
+          <span class="text-2xl mb-6 animate-pulse">💕</span>
+          <div id="question-char-p2" class="w-16 h-20"></div>
+        </div>
+        <p id="letter-question" class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-6 leading-relaxed"></p>
+        <div class="relative flex items-center justify-center gap-4 min-h-[56px]">
+          <button id="btn-yes" class="btn-arcade btn-mint px-7 py-3.5 text-xs z-10">YES! ♥</button>
+          <button id="btn-no" class="btn-arcade btn-secondary px-6 py-3.5 text-xs transition-all duration-150">NO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 7: THE END / CREDITS ==================== -->
+    <section id="screen-credits" class="hidden w-full max-w-md md:max-w-lg flex-col items-center text-center animate-pop">
+      <div class="w-full py-4 px-3">
+        <h2 class="font-pixel text-2xl sm:text-3xl text-[#ffd166] drop-shadow-[0_4px_0_#ff4d6d] mb-6 tracking-wider">
+          THE END
+        </h2>
+
+        <div class="space-y-4 font-pixel text-[#fdf6e3] drop-shadow-[0_2px_0_#1a162b]">
+          <div>
+            <p class="text-[8px] text-[#94a3b8] mb-1">STARRING</p>
+            <p id="cred-p1" class="text-sm text-[#ffd166]"></p>
+            <p id="cred-p2" class="text-sm text-[#ff8fa3]"></p>
+          </div>
+
+          <div>
+            <p class="text-[8px] text-[#94a3b8] mb-1">TOGETHER SINCE</p>
+            <p id="cred-date" class="text-xs"></p>
+            <p id="cred-days" class="text-sm text-[#ffd166] mt-1"></p>
+          </div>
+
+          <div>
+            <p class="text-[8px] text-[#94a3b8] mb-1">STORY, LEVELS &amp; LETTER BY</p>
+            <p id="cred-author" class="text-xs"></p>
+          </div>
+
+          <div>
+            <p class="text-[8px] text-[#94a3b8] mb-1">PLAYER 2</p>
+            <p id="cred-player2" class="text-xs text-[#ff8fa3]"></p>
+          </div>
+
+          <p class="text-[9px] text-[#fdf6e3]/90 pt-2">THANKS FOR PLAYING ♥</p>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 mt-6">
+          <button id="btn-open-gifts" class="btn-arcade btn-mint w-full max-w-[260px] py-3.5 text-[10px]">
+            GIFT &amp; CERTIFICATE 🎁
+          </button>
+          <button id="btn-play-again" class="btn-arcade w-full max-w-[260px] py-3.5 text-xs">
+            PLAY AGAIN ↺
+          </button>
+        </div>
+
+        <div class="flex items-end justify-center gap-4 mt-7 animate-float">
+          <div id="credits-char-p1" class="w-20 h-24"></div>
+          <div id="credits-char-p2" class="w-20 h-24"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 8: BONUS GIFTS (CERTIFICATE, COUPONS & SONG) ==================== -->
+    <section id="screen-gifts" class="hidden w-full max-w-md md:max-w-lg flex-col items-center text-center animate-pop">
+      <div class="w-full py-4 px-3 space-y-5">
+        <div>
+          <p class="font-pixel text-[9px] text-[#ffd166] mb-1">★ FOR YOU, FOREVER ★</p>
+          <h2 class="font-pixel text-lg sm:text-xl text-[#fdf6e3] drop-shadow-[0_3px_0_#ff4d6d]">
+            YOUR GIFTS 🎁
+          </h2>
+        </div>
+
+        <!-- Saveable Love Certificate (uses the exact date she finishes!) -->
+        <div class="retro-card p-5 text-center bg-[#fff8e7] border-4 border-[#ff4d6d]">
+          <p class="font-pixel text-[8px] text-[#ff4d6d] mb-2">★ OFFICIAL LOVE CERTIFICATE ★</p>
+          <p id="cert-names" class="font-pixel text-sm text-[#1a162b] mb-2">MICH &amp; LILI</p>
+          <p class="text-xs font-bold text-[#1a162b]/80 mb-2">Officially Christmas Dates Forever</p>
+          <p id="cert-date" class="font-pixel text-[10px] text-[#c92a4a]"></p>
+          <p class="text-[10px] text-[#1a162b]/60 mt-3">📸 Screenshot this to keep forever!</p>
+        </div>
+
+        <!-- Our Song Button (shows when a link is set in Customize) -->
+        <a id="btn-our-song" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-arcade btn-mint w-full py-3.5 text-xs inline-block">
+          ♪ PLAY OUR SONG
+        </a>
+
+        <!-- 3 Redeemable Love Coupons -->
+        <div class="retro-card p-4 text-left bg-[#fdf6e3]">
+          <p class="font-pixel text-[9px] text-[#ff4d6d] text-center mb-3">🎟 YOUR LOVE COUPONS (TAP TO CLAIM)</p>
+          <div id="credits-coupons" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+
+        <button id="btn-gifts-back" class="btn-arcade btn-secondary w-full max-w-[240px] py-3 text-[10px]">
+          ◀ BACK TO THE END
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quiz Wrong Answer (Forfeit) Modal -->
+  <div id="modal-forfeit" class="hidden fixed inset-0 z-50 bg-[#141126]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-sm p-6 text-center animate-pop border-4 border-[#1a162b]">
+      <div class="text-4xl mb-2">😜</div>
+      <h3 class="font-pixel text-xs sm:text-sm text-[#ff4d6d] mb-3 tracking-wide">
+        CHEEKY FORFEIT!
+      </h3>
+      <p id="modal-forfeit-text" class="text-sm font-bold text-[#1a162b] mb-4 leading-relaxed"></p>
+      <label class="flex items-center justify-center gap-2 text-xs font-bold text-[#1a162b] mb-4 cursor-pointer">
+        <input id="chk-forfeit-done" type="checkbox" class="w-4 h-4 accent-[#ff4d6d]" />
+        <span>I promise I did it already!</span>
+      </label>
+      <button id="btn-close-forfeit" disabled class="font-pixel w-full py-3.5 text-xs rounded-lg border-3 border-[#1a162b] bg-[#ffd166] text-[#1a162b] shadow-[0_4px_0_#1a162b] active:translate-y-[3px] active:shadow-[0_1px_0_#1a162b] transition opacity-50 cursor-not-allowed">
+        OK, DEAL! ♥
+      </button>
+    </div>
+  </div>
+
+  <!-- Quiz Correct Answer Modal -->
+  <div id="modal-correct" class="hidden fixed inset-0 z-50 bg-[#141126]/85 flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-sm p-5 text-center animate-pop">
+      <p class="font-pixel text-[9px] text-[#06d6a0] mb-2">★ CORRECT! ♥ ★</p>
+      <p id="modal-correct-text" class="text-sm font-bold text-[#1a162b] mb-5 leading-relaxed"></p>
+      <button id="btn-close-correct" class="btn-arcade btn-mint w-full py-3 text-[10px]">
+        NEXT QUESTION ▶
+      </button>
+    </div>
+  </div>
+
+  <!-- Level Victory Dialogue Box (with Confetti) -->
+  <div id="modal-level-win" class="hidden fixed inset-0 z-50 bg-[#141126]/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-sm p-6 text-center animate-pop border-4 border-[#06d6a0]">
+      <div class="text-4xl mb-2">🎉</div>
+      <p id="level-win-badge" class="font-pixel text-[9px] text-[#06d6a0] mb-2">★ LEVEL CLEAR! ★</p>
+      <h3 id="level-win-title" class="font-pixel text-xs sm:text-sm text-[#1a162b] mb-3">VICTORY!</h3>
+      <p id="level-win-text" class="text-sm font-bold text-[#1a162b] mb-5 leading-relaxed"></p>
+      <button id="btn-level-win-next" class="btn-arcade btn-mint w-full py-3.5 text-[10px]">CONTINUE ▶</button>
+    </div>
+  </div>
+
+  <!-- Hidden Easter Egg Love Note Modal -->
+  <div id="modal-easter-egg" class="hidden fixed inset-0 z-50 bg-[#141126]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="retro-card w-full max-w-xs p-5 text-center animate-pop border-4 border-[#ff4d6d]">
+      <div class="text-3xl mb-2">💌</div>
+      <p class="font-pixel text-[9px] text-[#ff4d6d] mb-2">SECRET NOTE!</p>
+      <p id="easter-egg-text" class="text-sm font-bold text-[#1a162b] mb-4 leading-relaxed"></p>
+      <button id="btn-close-easter-egg" class="btn-arcade px-5 py-2.5 text-[10px]">AWW ♥</button>
+    </div>
+  </div>
+
+  <!-- Customize Gift Modal -->
+  <div id="modal-editor" class="hidden fixed inset-0 z-50 bg-[#141126]/90 flex items-center justify-center p-3 sm:p-5">
+    <div class="retro-card w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-[#f2e5c6] border-b-4 border-[#1a162b] flex items-center justify-between">
+        <h3 class="font-pixel text-xs text-[#1a162b]">⚙ CUSTOMIZE GIFT</h3>
+        <button id="btn-close-editor" class="font-pixel text-xs text-[#ff4d6d] px-2 py-1">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-xs mb-1">Your Name</label>
+            <input id="ed-p1" type="text" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-xs mb-1">Girlfriend's Name</label>
+            <input id="ed-p2" type="text" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-xs mb-1">Anniversary Date</label>
+          <input id="ed-date" type="date" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block font-bold text-xs mb-1">Memory #1 Photo (original quality)</label>
+          <div class="flex items-center gap-2">
+            <input id="ed-photo0" type="file" accept="image/*" class="w-full text-xs" />
+            <button type="button" id="btn-clear-photo0" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Memory #1 Caption</label>
+          <textarea id="ed-mem1" rows="2" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold"></textarea>
+        </div>
+
+        <div class="pt-1 border-t-2 border-[#1a162b]/20">
+          <label class="block font-bold text-xs mb-1.5">Memory Match Photos &amp; Labels (6 pairs, original quality)</label>
+          <div class="space-y-2">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label1" type="text" placeholder="Photobooth date" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo1" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo1" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label2" type="text" placeholder="Hiking date" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo2" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo2" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label3" type="text" placeholder="Road trip w/ kisses" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo3" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo3" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label4" type="text" placeholder="Holding Hands" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo4" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo4" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label5" type="text" placeholder="Date Night" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo5" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo5" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <input id="ed-label6" type="text" placeholder="Food Trip" class="w-24 px-1.5 py-1 border border-[#1a162b] rounded bg-white text-[10px] font-bold shrink-0" />
+              <input id="ed-photo6" type="file" accept="image/*" class="flex-1 min-w-0 text-[10px]" />
+              <button type="button" id="btn-clear-photo6" class="px-2 py-1 text-[10px] font-bold bg-[#ffe5ec] border-2 border-[#1a162b] rounded text-[#c92a4a] shrink-0">✕ Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Scratch Card Secret Message</label>
+          <textarea id="ed-scratch" rows="2" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Christmas Love Letter</label>
+          <textarea id="ed-letter" rows="5" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Final Surprise Question</label>
+          <input id="ed-question" type="text" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Our Song Link (Spotify / YouTube, optional)</label>
+          <input id="ed-song" type="url" placeholder="https://open.spotify.com/..." class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">3 Love Coupons (comma-separated)</label>
+          <input id="ed-coupons" type="text" placeholder="Free Back Massage, Unlimited cuddles, Coffee or Matcha Date" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-xs mb-1">Game Password (leave blank to disable lock)</label>
+          <input id="ed-password" type="text" placeholder="e.g. our anniversary or nickname" class="w-full px-3 py-2 border-2 border-[#1a162b] rounded bg-white text-xs font-semibold" />
+        </div>
+
+        <div class="pt-2 border-t-2 border-[#1a162b]/20">
+          <p class="font-pixel text-[9px] text-[#ff4d6d] mb-2">LEVEL 2 QUIZ QUESTIONS</p>
+          <div id="ed-quiz-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-[#f2e5c6] border-t-4 border-[#1a162b] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <button id="btn-reset-data" class="text-[10px] font-bold underline text-[#c92a4a]">Reset Defaults</button>
+          <button id="btn-lock-editor" class="text-[10px] font-bold underline text-[#1a162b]">Hide Edit (Player View)</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-export-gift" class="btn-arcade btn-mint px-3 py-2.5 text-[9px]">EXPORT LOCKED GIFT</button>
+          <button id="btn-save-editor" class="btn-arcade px-4 py-2.5 text-[9px]">SAVE &amp; PLAY ♥</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1.5 PIXEL-ART GIRL CHARACTERS (Leo Cap/Black Shirt & Taurus Santa Hat/Red Shirt)
+    // =========================================================================
+    function createGirl1SVG() {
+      return `<svg viewBox="0 0 16 20" class="w-full h-full pixel-art" xmlns="http://www.w3.org/2000/svg">
+        <!-- Baseball Cap -->
+        <rect x="3" y="1" width="10" height="3" fill="#1e293b"/>
+        <rect x="4" y="0" width="8" height="1" fill="#334155"/>
+        <rect x="11" y="3" width="4" height="1" fill="#0f172a"/>
+        <!-- Long dark hair back -->
+        <rect x="3" y="4" width="10" height="8" fill="#2b1e1a"/>
+        <rect x="2" y="5" width="12" height="8" fill="#2b1e1a"/>
+        <!-- Face -->
+        <rect x="4" y="4" width="8" height="6" fill="#ffd6b3"/>
+        <!-- Hair bangs -->
+        <rect x="4" y="4" width="8" height="1" fill="#2b1e1a"/>
+        <!-- Eyes & blush -->
+        <rect x="5" y="6" width="1" height="2" fill="#1a162b"/>
+        <rect x="10" y="6" width="1" height="2" fill="#1a162b"/>
+        <rect x="4" y="8" width="1" height="1" fill="#ff8fa3"/>
+        <rect x="11" y="8" width="1" height="1" fill="#ff8fa3"/>
+        <!-- Smile -->
+        <rect x="7" y="8" width="2" height="1" fill="#c92a4a"/>
+        <!-- Scarf & Black Shirt -->
+        <rect x="4" y="10" width="8" height="2" fill="#ff4d6d"/>
+        <rect x="3" y="12" width="10" height="5" fill="#111827"/>
+        <rect x="2" y="12" width="2" height="4" fill="#111827"/>
+        <rect x="12" y="12" width="2" height="4" fill="#111827"/>
+        <!-- Leo Zodiac Sign (♌) in Gold -->
+        <rect x="6" y="14" width="2" height="2" fill="#ffd166"/>
+        <rect x="7" y="13" width="2" height="1" fill="#ffd166"/>
+        <rect x="9" y="14" width="1" height="2" fill="#ffd166"/>
+        <rect x="10" y="15" width="1" height="1" fill="#ffd166"/>
+        <!-- Pants & Shoes -->
+        <rect x="4" y="17" width="3" height="2" fill="#1e293b"/>
+        <rect x="9" y="17" width="3" height="2" fill="#1e293b"/>
+        <rect x="4" y="19" width="3" height="1" fill="#2b1e1a"/>
+        <rect x="9" y="19" width="3" height="1" fill="#2b1e1a"/>
+      </svg>`;
+    }
+
+    function createGirl2SVG() {
+      return `<svg viewBox="0 0 16 20" class="w-full h-full pixel-art" xmlns="http://www.w3.org/2000/svg">
+        <!-- Santa Hat -->
+        <rect x="4" y="1" width="8" height="2" fill="#ff4d6d"/>
+        <rect x="5" y="0" width="5" height="1" fill="#ff4d6d"/>
+        <rect x="11" y="1" width="2" height="2" fill="#ffffff"/>
+        <rect x="3" y="3" width="10" height="2" fill="#ffffff"/>
+        <!-- Chestnut Hair -->
+        <rect x="3" y="4" width="10" height="8" fill="#6b3e26"/>
+        <rect x="2" y="6" width="12" height="6" fill="#6b3e26"/>
+        <!-- Face -->
+        <rect x="4" y="5" width="8" height="5" fill="#ffe0c4"/>
+        <!-- Eyes & blush -->
+        <rect x="5" y="6" width="1" height="2" fill="#1a162b"/>
+        <rect x="10" y="6" width="1" height="2" fill="#1a162b"/>
+        <rect x="4" y="8" width="1" height="1" fill="#ff8fa3"/>
+        <rect x="11" y="8" width="1" height="1" fill="#ff8fa3"/>
+        <!-- Smile -->
+        <rect x="7" y="8" width="2" height="1" fill="#c92a4a"/>
+        <!-- Red Sweater -->
+        <rect x="3" y="11" width="10" height="6" fill="#ff4d6d"/>
+        <rect x="2" y="11" width="2" height="4" fill="#ff4d6d"/>
+        <rect x="12" y="11" width="2" height="4" fill="#ff4d6d"/>
+        <!-- Taurus Zodiac Sign (♉) in Gold -->
+        <rect x="6" y="12" width="1" height="1" fill="#ffd166"/>
+        <rect x="9" y="12" width="1" height="1" fill="#ffd166"/>
+        <rect x="6" y="13" width="4" height="1" fill="#ffd166"/>
+        <rect x="6" y="14" width="1" height="2" fill="#ffd166"/>
+        <rect x="9" y="14" width="1" height="2" fill="#ffd166"/>
+        <rect x="7" y="15" width="2" height="1" fill="#ffd166"/>
+        <!-- Pants & Shoes -->
+        <rect x="4" y="17" width="3" height="2" fill="#334155"/>
+        <rect x="9" y="17" width="3" height="2" fill="#334155"/>
+        <rect x="4" y="19" width="3" height="1" fill="#1a162b"/>
+        <rect x="9" y="19" width="3" height="1" fill="#1a162b"/>
+      </svg>`;
+    }
+
+    // Mount characters on Title, Victory, Question, and Credits screens
+    document.getElementById('title-char-p1').innerHTML = createGirl1SVG();
+    document.getElementById('title-char-p2').innerHTML = createGirl2SVG();
+    document.getElementById('victory-char-p1').innerHTML = createGirl1SVG();
+    document.getElementById('victory-char-p2').innerHTML = createGirl2SVG();
+    document.getElementById('question-char-p1').innerHTML = createGirl1SVG();
+    document.getElementById('question-char-p2').innerHTML = createGirl2SVG();
+    document.getElementById('credits-char-p1').innerHTML = createGirl1SVG();
+    document.getElementById('credits-char-p2').innerHTML = createGirl2SVG();
+
+    // =========================================================================
+    const BAKED_CONFIG = null;
+    const DEFAULT_CONFIG = {
+      p1Name: 'Mich',
+      p2Name: 'Lili',
+      startDate: '2026-09-12',
+      memory1Caption: "Our first concert together — even though it wasn't your kind of music, you still came along just to share that moment with me. It meant more than you know, babi. Iloveyousomuch!🖤",
+      scratchMessage: 'I owe you a cozy dinner date, unlimited cuddles, and your favorite dessert! ♥',
+      letterText: `Merry Christmas, babi! 🖤
+
+Thank you for making my days a little brighter and my life a little sweeter. I love how even the simplest moments become special when they’re with you. Whether it’s our random conversations, late-night talks, little adventures, or simply having you by my side, you always find a way to make me smile.
+
+Thank you for listening to me, caring for me, being patient with me, and loving me in your own little ways. I hope you know that I notice and appreciate every effort, even the smallest ones.
+
+Here’s to more coffee dates, vacation travels, concert dates, movie nights, endless conversations, warm hugs, stolen kisses, staycation dates, laughter, and all the ordinary days we’ll turn into beautiful memories together.
+
+I don’t know exactly what every chapter of our story will look like, but I know I want to keep experiencing it with you.
+
+Merry Christmas, babii. I’m so grateful that I get to call you mine.
+
+I love you more.
+
+Always,
+Your Babi 🖤`,
+      surpriseQuestion: 'Will you be my Christmas date forever, babi?',
+      songUrl: '',
+      password: '',
+      coupons: ['Free Back Massage', 'Unlimited cuddles', 'Coffee or Matcha Date'],
+      photos: [null, null, null, null, null, null, null],
+      matchLabels: ['Photobooth date', 'Hiking date', 'Road trip w/ kisses', 'Holding Hands', 'Date Night', 'Food Trip'],
+      quiz: [
+        {
+          q: 'Where did we share one of our favorite moments together?',
+          options: ['At the coffee shop', 'Late night food trip', 'Watching a movie at home', 'All of the above!'],
+          answer: 3,
+          forfeits: [
+            'Buy me my favorite coffee next time we go out! ☕',
+            'You owe me a late-night snack run! 🍟',
+            'You have to give me a 10-second tight hug! ♥',
+            'Try again!'
+          ]
+        },
+        {
+          q: 'What is my favorite thing to do with you?',
+          options: ['Road trips & singing loud', 'Cooking together', 'Cuddling & movie nights', 'Everything with you!'],
+          answer: 3,
+          forfeits: [
+            'Sing a line from our favorite song right now! 🎶',
+            'Help me cook our next dinner date! 🍳',
+            'Send me a cute selfie right now! 📸',
+            'Try again!'
+          ]
+        },
+        {
+          q: 'Who usually gets hungry first?',
+          options: ['Me', 'You', 'Both of us at the same time', 'We are always hungry'],
+          answer: 3,
+          forfeits: [
+            'Give me a sweet kiss on the forehead! 😘',
+            'Let me pick our next dessert! 🍰',
+            'Share one thing you love about me! 💕',
+            'Try again!'
+          ]
+        },
+        {
+          q: 'How much do I love you?',
+          options: ['A lot', 'To the moon & back', 'More than yesterday', 'Infinity & beyond!'],
+          answer: 3,
+          forfeits: [
+            'Give me 3 kisses on the cheek! 😘',
+            'Hold my hand for 15 seconds! 🤝',
+            'Say "I love you" in a cute voice! 🥰',
+            'Try again!'
+          ]
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'p2_christmas_gift_v1';
+    let config = loadConfig();
+
+    function loadConfig() {
+      if (BAKED_CONFIG) return JSON.parse(JSON.stringify(BAKED_CONFIG));
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. AUDIO ENGINE (Pure Web Audio API 8-Bit Music & SFX)
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+      let bgmTimer = null;
+      let noteIdx = 0;
+
+      // Cozy 8-bit Jingle Bells melody loop
+      const melody = [
+        // Jingle bells, jingle bells, jingle all the way
+        { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.36 },
+        { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.36 },
+        { f: 659.25, d: 0.2 }, { f: 783.99, d: 0.2 }, { f: 523.25, d: 0.24 }, { f: 587.33, d: 0.16 },
+        { f: 659.25, d: 0.45 }, { f: 0, d: 0.12 },
+        // Oh what fun it is to ride
+        { f: 698.46, d: 0.2 }, { f: 698.46, d: 0.2 }, { f: 698.46, d: 0.22 }, { f: 698.46, d: 0.16 },
+        { f: 698.46, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 659.25, d: 0.16 },
+        // In a one-horse open sleigh
+        { f: 783.99, d: 0.2 }, { f: 783.99, d: 0.2 }, { f: 698.46, d: 0.2 }, { f: 587.33, d: 0.2 },
+        { f: 523.25, d: 0.45 }, { f: 0, d: 0.18 }
+      ];
+
+      function ensureCtx() {
+        try {
+          if (!ctx || ctx.state === 'closed') {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+            ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function beep(freq, dur = 0.1, type = 'square', vol = 0.05) {
+        if (!enabled || !ctx) return;
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+          ctx.resume().catch(() => {});
+          return;
+        }
+        if (ctx.state !== 'running') return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function startBGM() {
+        if (bgmTimer) return;
+        bgmTimer = setInterval(() => {
+          if (!enabled || document.hidden) return;
+          ensureCtx();
+          const n = melody[noteIdx % melody.length];
+          if (n.f > 0) beep(n.f, n.d, 'triangle', 0.035);
+          noteIdx++;
+        }, 280);
+      }
+
+      function unlockAndStart() {
+        ensureCtx();
+        if (enabled) startBGM();
+      }
+
+      // Automatically resume Web Audio when returning from background/another app
+      function tryResumeAudio() {
+        try {
+          if (!document.hidden && enabled) {
+            if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+              ctx.resume().then(() => {
+                if (ctx.state !== 'running') {
+                  try { ctx.close(); } catch (e) {}
+                  ctx = null;
+                  ensureCtx();
+                }
+              }).catch(() => {
+                ctx = null;
+                ensureCtx();
+              });
+            } else {
+              ensureCtx();
+            }
+            if (!bgmTimer) startBGM();
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', tryResumeAudio);
+      window.addEventListener('focus', tryResumeAudio);
+      window.addEventListener('pageshow', tryResumeAudio);
+      // Mobile Safari often requires a fresh tap after returning from apps like Spotify
+      window.addEventListener('pointerdown', tryResumeAudio, { passive: true });
+      window.addEventListener('touchstart', tryResumeAudio, { passive: true });
+
+      return {
+        unlockAndStart,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            ensureCtx();
+            if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+            startBGM();
+          }
+          return enabled;
+        },
+        sfxCatch() { beep(660, 0.07, 'square', 0.06); setTimeout(() => beep(880, 0.07, 'square', 0.05), 50); },
+        sfxHit() { beep(180, 0.14, 'sawtooth', 0.08); },
+        sfxFlip() { beep(440, 0.05, 'triangle', 0.05); },
+        sfxMatch() { beep(523, 0.07); setTimeout(() => beep(659, 0.07), 70); setTimeout(() => beep(784, 0.12), 140); },
+        sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.1, 'square', 0.06), i * 90)); }
+      };
+    })();
+
+    // Auto-start 8-bit BGM on the very first click/tap anywhere
+    window.addEventListener('pointerdown', () => AudioEngine.unlockAndStart(), { once: true });
+
+    document.getElementById('btn-audio-toggle').addEventListener('click', () => {
+      const on = AudioEngine.toggle();
+      document.getElementById('audio-icon').textContent = on ? '♪' : '✕';
+    });
+    // Pre-rendered images of the pixel-art girls for Canvas games (Level 1 & Final Boss)
+    function svgToImage(svgStr) {
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      return img;
+    }
+    const girl1Img = svgToImage(createGirl1SVG());
+    const girl2Img = svgToImage(createGirl2SVG());
+
+    // =========================================================================
+    // 4. ANIMATED WINTER CITYSCAPE & SNOW BACKGROUND (Original Cozy Theme)
+    // =========================================================================
+    (function initBackground() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, flakes = [], stars = [], buildings = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        flakes = Array.from({ length: 58 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.5 + 1.5,
+          s: Math.random() * 0.75 + 0.35
+        }));
+        stars = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * (h * 0.6),
+          r: Math.random() < 0.3 ? 3 : 2,
+          phase: Math.random() * Math.PI * 2
+        }));
+        buildings = [];
+        let bx = 0;
+        while (bx < w + 60) {
+          const bw = 42 + Math.floor(Math.random() * 44);
+          const bh = 80 + Math.floor(Math.random() * 115);
+          const wins = [];
+          for (let wy = 14; wy < bh - 20; wy += 16) {
+            for (let wx = 8; wx < bw - 10; wx += 12) {
+              if (Math.random() < 0.48) wins.push({ x: wx, y: wy });
+            }
+          }
+          buildings.push({ x: bx, w: bw, h: bh, wins });
+          bx += bw + 4;
+        }
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function drawTree(tx, ty) {
+        ctx.fillStyle = '#1b6b45';
+        ctx.fillRect(tx - 6, ty - 34, 12, 10);
+        ctx.fillRect(tx - 12, ty - 24, 24, 10);
+        ctx.fillRect(tx - 18, ty - 14, 36, 12);
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(tx - 4, ty - 2, 8, 8);
+        // Ornaments
+        ctx.fillStyle = '#ff4d6d'; ctx.fillRect(tx - 8, ty - 18, 4, 4);
+        ctx.fillStyle = '#ffd166'; ctx.fillRect(tx + 5, ty - 10, 4, 4);
+        ctx.fillStyle = '#72efdd'; ctx.fillRect(tx - 2, ty - 29, 4, 4);
+      }
+
+      function loop(t) {
+        ctx.clearRect(0, 0, w, h);
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.55, '#1e2952');
+        grad.addColorStop(1, '#2b2250');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Twinkling Stars
+        stars.forEach(s => {
+          const a = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.002 + s.phase));
+          ctx.fillStyle = `rgba(255, 248, 220, ${a})`;
+          ctx.fillRect(s.x, s.y, s.r, s.r);
+        });
+
+        // Crescent Moon
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(w - 58, 66, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#141e38';
+        ctx.beginPath();
+        ctx.arc(w - 49, 59, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cityscape Skyline
+        const groundY = h - 42;
+        buildings.forEach(b => {
+          ctx.fillStyle = '#171f3d';
+          ctx.fillRect(b.x, groundY - b.h, b.w, b.h + 42);
+          ctx.fillStyle = '#ffd166';
+          b.wins.forEach(win => {
+            ctx.fillRect(b.x + win.x, groundY - b.h + win.y, 5, 7);
+          });
+        });
+
+        // Cozy Snow Ground & Christmas Trees
+        ctx.fillStyle = '#e8f1ff';
+        ctx.fillRect(0, groundY, w, 42);
+        ctx.fillStyle = '#cbdcf7';
+        ctx.fillRect(0, groundY, w, 6);
+        for (let tx = 40; tx < w; tx += Math.max(150, w / 5)) {
+          drawTree(tx, groundY + 2);
+        }
+
+        // Falling pixel snow
+        ctx.fillStyle = 'rgba(253, 246, 227, 0.85)';
+        flakes.forEach(f => {
+          ctx.fillRect(f.x, f.y, f.r, f.r);
+          f.y += f.s;
+          if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        });
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    // =========================================================================
+    // 5. NAVIGATION & DYNAMIC NAMES
+    // =========================================================================
+    const ALL_SCREENS = [
+      'screen-lock', 'screen-title', 'screen-level1', 'screen-memory1',
+      'screen-level2', 'screen-level3', 'screen-level4',
+      'screen-boss', 'screen-boss-victory', 'screen-letter',
+      'screen-question', 'screen-credits', 'screen-gifts'
+    ];
+    let currentScreenId = 'screen-title';
+
+    function showScreen(id, label = '', pct = 0) {
+      currentScreenId = id;
+      ALL_SCREENS.forEach(s => {
+        const el = document.getElementById(s);
+        if (s === id) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+
+      const hud = document.getElementById('hud-progress');
+      if (label) {
+        hud.classList.remove('opacity-0');
+        document.getElementById('hud-level-label').textContent = label;
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+      } else {
+        hud.classList.add('opacity-0');
+      }
+    }
+
+    // Back button navigation between levels
+    document.getElementById('btn-hud-back').addEventListener('click', () => {
+      if (l1Anim) cancelAnimationFrame(l1Anim);
+      if (bossAnim) cancelAnimationFrame(bossAnim);
+      if (letterTimer) { clearInterval(letterTimer); letterTimer = null; }
+      switch (currentScreenId) {
+        case 'screen-level1': showScreen('screen-title', '', 0); break;
+        case 'screen-memory1': startLevel1(); break;
+        case 'screen-level2': showMemory1(); break;
+        case 'screen-level3': startLevel2(); break;
+        case 'screen-level4': startLevel3(); break;
+        case 'screen-boss': startLevel4(); break;
+        case 'screen-boss-victory': startBoss(); break;
+        case 'screen-letter': showScreen('screen-boss-victory', 'VICTORY', 92); break;
+        case 'screen-question': startLetter(); break;
+        case 'screen-gifts': showScreen('screen-credits', '', 0); break;
+        default: showScreen('screen-title', '', 0);
+      }
+    });
+
+    // Password Lock Screen logic
+    function checkPasswordGate() {
+      if (config.password && config.password.trim() !== '') {
+        document.getElementById('lock-password-input').value = '';
+        document.getElementById('lock-error-msg').classList.add('hidden');
+        showScreen('screen-lock', '', 0);
+      } else {
+        showScreen('screen-title', '', 0);
+      }
+    }
+
+    function attemptUnlock() {
+      const entered = document.getElementById('lock-password-input').value.trim().toLowerCase();
+      const expected = (config.password || '').trim().toLowerCase();
+      if (entered === expected) {
+        AudioEngine.sfxWin();
+        showScreen('screen-title', '', 0);
+      } else {
+        AudioEngine.sfxHit();
+        document.getElementById('lock-error-msg').classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btn-unlock-game').addEventListener('click', attemptUnlock);
+    document.getElementById('lock-password-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock();
+    });
+
+    // Show lock screen on initial load if a password is set
+    checkPasswordGate();
+
+    function enableEditorButtons() {
+      document.getElementById('btn-open-editor-top').classList.remove('hidden');
+      document.getElementById('btn-open-editor-top').classList.add('flex');
+      document.getElementById('btn-customize-title').classList.remove('hidden');
+    }
+
+    function disableEditorButtons() {
+      document.getElementById('btn-open-editor-top').classList.add('hidden');
+      document.getElementById('btn-open-editor-top').classList.remove('flex');
+      document.getElementById('btn-customize-title').classList.add('hidden');
+    }
+
+    function updateTitleSubtitle() {
+      const heading = document.getElementById('title-main-heading');
+      if (heading) heading.textContent = `${config.p1Name.toUpperCase()} & ${config.p2Name.toUpperCase()}`;
+      const l1Ready = document.getElementById('l1-ready-text');
+      if (l1Ready) l1Ready.textContent = `READY, ${config.p2Name.toUpperCase()}?`;
+      const bossIntro = document.getElementById('boss-intro-names');
+      if (bossIntro) bossIntro.textContent = `Move up/down with arrows, touch-drag, or the buttons below! Shoot love hearts to defeat Grumpy together!`;
+    }
+    updateTitleSubtitle();
+
+    if (window.location.search.includes('edit=1') || window.location.hash.includes('edit')) {
+      enableEditorButtons();
+    }
+
+    let secretTaps = 0;
+    document.getElementById('secret-footer-trigger').addEventListener('click', () => {
+      secretTaps++;
+      if (secretTaps >= 3) {
+        enableEditorButtons();
+        AudioEngine.sfxWin();
+      }
+    });
+    // Also unlock with Ctrl+Shift+E on desktop
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
+        enableEditorButtons();
+        openEditor();
+      }
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      startLevel1();
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      showScreen('screen-title', '', 0);
+    });
+
+    document.getElementById('btn-open-gifts').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      showScreen('screen-gifts', '', 0);
+    });
+
+    document.getElementById('btn-gifts-back').addEventListener('click', () => {
+      AudioEngine.sfxFlip();
+      showScreen('screen-credits', '', 0);
+    });
+
+    // =========================================================================
+    // 6. LEVEL 1: CATCH THE HEARTS
+    // =========================================================================
+    let l1Anim = null;
+    function startLevel1() {
+      showScreen('screen-level1', 'LVL 1/4', 15);
+      const overlay = document.getElementById('l1-overlay');
+      if (overlay) overlay.classList.remove('hidden');
+      const ready = document.getElementById('l1-ready-text');
+      if (ready) ready.textContent = `READY, ${config.p2Name.toUpperCase()}?`;
+      const l1Sub = document.getElementById('l1-sub-text');
+      if (l1Sub) l1Sub.textContent = 'Use arrows, mouse, touch-drag, or the buttons below!';
+      document.getElementById('l1-score').textContent = '0';
+      document.getElementById('l1-lives').textContent = '♥♥♥♥♥';
+      const canvas = document.getElementById('l1-canvas');
+      if (canvas) {
+        const c = canvas.getContext('2d');
+        if (c) c.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    document.getElementById('btn-l1-start').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      document.getElementById('l1-overlay').classList.add('hidden');
+      runLevel1();
+    });
+
+    function runLevel1() {
+      if (l1Anim) cancelAnimationFrame(l1Anim);
+      const canvas = document.getElementById('l1-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth || 340;
+      canvas.height = canvas.clientHeight || 340;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      let playerX = w / 2 - 22;
+      const playerW = 44;
+      const playerH = 54;
+      const playerY = h - playerH - 8;
+      let score = 0;
+      let lives = 5;
+      let items = [];
+      let tick = 0;
+      let moveLeft = false;
+      let moveRight = false;
+
+      document.getElementById('l1-score').textContent = score;
+      document.getElementById('l1-lives').textContent = '♥'.repeat(lives);
+
+      function drawPixelHeart(x, y, size) {
+        const s = size / 5;
+        ctx.fillStyle = '#ff4d6d';
+        ctx.fillRect(x + s, y, s, s);
+        ctx.fillRect(x + 3 * s, y, s, s);
+        ctx.fillRect(x, y + s, 5 * s, s);
+        ctx.fillRect(x + s, y + 2 * s, 3 * s, s);
+        ctx.fillRect(x + 2 * s, y + 3 * s, s, s);
+      }
+
+      function drawCloud(x, y, size) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(x + 4, y, size - 8, 8);
+        ctx.fillRect(x, y + 6, size, 12);
+        ctx.fillStyle = '#1a162b';
+        ctx.fillRect(x + 8, y + 9, 4, 4);
+        ctx.fillRect(x + size - 12, y + 9, 4, 4);
+      }
+
+      const onKeyDown = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a') moveLeft = true;
+        if (e.key === 'ArrowRight' || e.key === 'd') moveRight = true;
+      };
+      const onKeyUp = (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a') moveLeft = false;
+        if (e.key === 'ArrowRight' || e.key === 'd') moveRight = false;
+      };
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+
+      const leftBtn = document.getElementById('l1-left-btn');
+      const rightBtn = document.getElementById('l1-right-btn');
+      const setL = (v) => (moveLeft = v);
+      const setR = (v) => (moveRight = v);
+      leftBtn.onpointerdown = () => setL(true);
+      leftBtn.onpointerup = leftBtn.onpointerleave = () => setL(false);
+      rightBtn.onpointerdown = () => setR(true);
+      rightBtn.onpointerup = rightBtn.onpointerleave = () => setR(false);
+
+      const onMove = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        if (clientX !== undefined) {
+          playerX = Math.max(0, Math.min(w - playerW, clientX - rect.left - playerW / 2));
+        }
+      };
+      canvas.onpointermove = onMove;
+      canvas.ontouchmove = onMove;
+
+      function cleanup() {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        if (l1Anim) cancelAnimationFrame(l1Anim);
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        tick++;
+
+        if (moveLeft) playerX = Math.max(0, playerX - 6);
+        if (moveRight) playerX = Math.min(w - playerW, playerX + 6);
+
+        if (tick % 36 === 0) {
+          const isBad = Math.random() < 0.28;
+          items.push({
+            x: Math.random() * (w - 28),
+            y: -24,
+            s: 2.3 + Math.random() * 1.6,
+            bad: isBad
+          });
+        }
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.s;
+          if (it.bad) {
+            drawCloud(it.x, it.y, 30);
+          } else {
+            drawPixelHeart(it.x, it.y, 24);
+          }
+
+          if (it.y + 20 > playerY && it.y < playerY + playerH && it.x + 22 > playerX && it.x < playerX + playerW) {
+            items.splice(i, 1);
+            if (it.bad) {
+              AudioEngine.sfxHit();
+              lives--;
+              document.getElementById('l1-lives').textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 5 - lives));
+              if (lives <= 0) {
+                cleanup();
+                const overlay = document.getElementById('l1-overlay');
+                document.getElementById('l1-ready-text').textContent = 'OH NO! SO CLOSE ♥';
+                document.getElementById('l1-sub-text').textContent = `You've got this, ${config.p2Name}! Don't give up—let's catch those hearts together!`;
+                overlay.classList.remove('hidden');
+                return;
+              }
+            } else {
+              AudioEngine.sfxCatch();
+              score++;
+              document.getElementById('l1-score').textContent = score;
+              if (score >= 10) {
+                cleanup();
+                AudioEngine.sfxWin();
+                showLevelWinModal(
+                  '★ LEVEL 1 CLEAR! ★',
+                  'VICTORY!',
+                  `You caught all 10 hearts, ${config.p2Name}! Memory #1 is unlocked! ♥`,
+                  'OPEN MEMORY #1 ▶',
+                  showMemory1
+                );
+                return;
+              }
+            }
+          } else if (it.y > h) {
+            items.splice(i, 1);
+          }
+        }
+
+        ctx.drawImage(girl2Img, playerX, playerY, playerW, playerH);
+        l1Anim = requestAnimationFrame(loop);
+      }
+      l1Anim = requestAnimationFrame(loop);
+    }
+
+    function showMemory1() {
+      showScreen('screen-memory1', 'LVL 1/4', 25);
+      const wrap = document.getElementById('memory1-img-wrap');
+      if (config.photos && config.photos[0]) {
+        wrap.innerHTML = `<img src="${config.photos[0]}" class="w-full h-full object-cover" alt="Memory 1" />`;
+      } else {
+        wrap.innerHTML = `<div class="flex items-end justify-center gap-3">${createGirl1SVG().replace('w-full h-full', 'w-24 h-28')}<span class="text-3xl mb-10 animate-pulse">💖</span>${createGirl2SVG().replace('w-full h-full', 'w-24 h-28')}</div>`;
+      }
+      document.getElementById('memory1-caption').textContent = config.memory1Caption;
+    }
+
+    document.getElementById('btn-memory1-next').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      startLevel2();
+    });
+
+    // =========================================================================
+    // 7. LEVEL 2: QUIZ WITH UNIQUE FORFEITS & CORRECT POP-UP
+    // =========================================================================
+    let currentQ = 0;
+    function startLevel2() {
+      currentQ = 0;
+      showScreen('screen-level2', 'LVL 2/4', 38);
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const item = config.quiz[currentQ];
+      document.getElementById('l2-q-num').textContent = currentQ + 1;
+      document.getElementById('l2-question').textContent = item.q;
+      const opts = document.getElementById('l2-options');
+      opts.innerHTML = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-arcade btn-secondary w-full py-3 px-4 text-[10px] sm:text-xs text-left leading-relaxed';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (idx === item.answer) {
+            AudioEngine.sfxMatch();
+            const msgs = [
+              `You know me so well, ${config.p2Name}! ♥`,
+              `Spot on, baby! I love you! 💕`,
+              `Best girlfriend ever! 🥰`,
+              `100% correct! You win all my cuddles! 💖`
+            ];
+            document.getElementById('modal-correct-text').textContent = msgs[currentQ % msgs.length];
+            document.getElementById('modal-correct').classList.remove('hidden');
+          } else {
+            AudioEngine.sfxHit();
+            const forfeit = (item.forfeits && item.forfeits[idx]) || 'You owe me a 10-second tight hug right now! ♥';
+            document.getElementById('modal-forfeit-text').textContent = forfeit;
+            const chk = document.getElementById('chk-forfeit-done');
+            const closeBtn = document.getElementById('btn-close-forfeit');
+            chk.checked = false;
+            closeBtn.disabled = true;
+            closeBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('modal-forfeit').classList.remove('hidden');
+          }
+        });
+        opts.appendChild(btn);
+      });
+    }
+
+    document.getElementById('chk-forfeit-done').addEventListener('change', (e) => {
+      const closeBtn = document.getElementById('btn-close-forfeit');
+      closeBtn.disabled = !e.target.checked;
+      closeBtn.classList.toggle('opacity-50', !e.target.checked);
+      closeBtn.classList.toggle('cursor-not-allowed', !e.target.checked);
+    });
+
+    document.getElementById('btn-close-forfeit').addEventListener('click', () => {
+      document.getElementById('modal-forfeit').classList.add('hidden');
+    });
+
+    document.getElementById('btn-close-correct').addEventListener('click', () => {
+      document.getElementById('modal-correct').classList.add('hidden');
+      currentQ++;
+      if (currentQ < config.quiz.length) {
+        renderQuizQuestion();
+      } else {
+        AudioEngine.sfxWin();
+        showLevelWinModal(
+          '★ LEVEL 2 CLEAR! ★',
+          'VICTORY!',
+          `You nailed the quiz, ${config.p2Name}! Ready for Memory Match? ♥`,
+          'NEXT LEVEL ▶',
+          startLevel3
+        );
+      }
+    });
+
+    // =========================================================================
+    // 8. PIXEL-ART COUPLE SCENES FOR LEVEL 3 MEMORY MATCH
+    // =========================================================================
+    function getCouplePixelArtSVG(type) {
+      const bg = type === 'cooking' ? '#fef3c7'
+        : type === 'movie' ? '#1e293b'
+        : type === 'driving' ? '#bae6fd'
+        : type === 'walking' ? '#dcfce7'
+        : type === 'date' ? '#fce7f3'
+        : '#ffedd5';
+      const prop = type === 'cooking' ? '<rect x="18" y="20" width="12" height="6" fill="#475569"/><rect x="20" y="16" width="8" height="4" fill="#fb923c"/>'
+        : type === 'movie' ? '<rect x="10" y="6" width="28" height="12" fill="#e2e8f0"/><rect x="12" y="8" width="24" height="8" fill="#38bdf8"/>'
+        : type === 'driving' ? '<rect x="4" y="22" width="40" height="10" fill="#ef4444"/><rect x="10" y="16" width="28" height="8" fill="#fca5a5"/>'
+        : type === 'walking' ? '<rect x="22" y="18" width="4" height="4" fill="#ff4d6d"/>'
+        : type === 'date' ? '<rect x="18" y="10" width="12" height="10" fill="#ff4d6d"/><rect x="22" y="6" width="4" height="4" fill="#ffd166"/>'
+        : '<rect x="18" y="20" width="12" height="8" fill="#f59e0b"/><rect x="20" y="16" width="8" height="4" fill="#ef4444"/>';
+      return `<svg viewBox="0 0 48 48" class="w-full h-full pixel-art" xmlns="http://www.w3.org/2000/svg">
+        <rect width="48" height="48" fill="${bg}"/>
+        ${prop}
+        <!-- Girl 1 (Leo) -->
+        <rect x="8" y="18" width="8" height="4" fill="#1e293b"/>
+        <rect x="8" y="22" width="8" height="6" fill="#ffd6b3"/>
+        <rect x="7" y="28" width="10" height="8" fill="#111827"/>
+        <rect x="10" y="30" width="4" height="2" fill="#ffd166"/>
+        <!-- Girl 2 (Taurus) -->
+        <rect x="32" y="18" width="8" height="4" fill="#ff4d6d"/>
+        <rect x="32" y="22" width="8" height="6" fill="#ffe0c4"/>
+        <rect x="31" y="28" width="10" height="8" fill="#ff4d6d"/>
+        <rect x="34" y="30" width="4" height="2" fill="#ffd166"/>
+      </svg>`;
+    }
+
+    function startLevel3() {
+      showScreen('screen-level3', 'LVL 3/4', 58);
+      const grid = document.getElementById('l3-grid');
+      grid.innerHTML = '';
+      document.getElementById('l3-pairs').textContent = '0';
+
+      const baseItems = [
+        { id: 'cooking', label: (config.matchLabels && config.matchLabels[0]) || 'Photobooth date', img: config.photos[1], svg: getCouplePixelArtSVG('cooking') },
+        { id: 'movie', label: (config.matchLabels && config.matchLabels[1]) || 'Hiking date', img: config.photos[2], svg: getCouplePixelArtSVG('movie') },
+        { id: 'driving', label: (config.matchLabels && config.matchLabels[2]) || 'Road trip w/ kisses', img: config.photos[3], svg: getCouplePixelArtSVG('driving') },
+        { id: 'walking', label: (config.matchLabels && config.matchLabels[3]) || 'Holding Hands', img: config.photos[4], svg: getCouplePixelArtSVG('walking') },
+        { id: 'date', label: (config.matchLabels && config.matchLabels[4]) || 'Date Night', img: config.photos[5], svg: getCouplePixelArtSVG('date') },
+        { id: 'food', label: (config.matchLabels && config.matchLabels[5]) || 'Food Trip', img: config.photos[6], svg: getCouplePixelArtSVG('food') }
+      ];
+
+      const deck = [...baseItems, ...baseItems].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matchedCount = 0;
+      let locked = false;
+
+      deck.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <div class="memory-inner">
+            <div class="memory-face memory-front font-pixel text-lg">?</div>
+            <div class="memory-face memory-back relative w-full h-full overflow-hidden">
+              ${item.img
+                ? `<img src="${item.img}" class="absolute inset-0 w-full h-full object-cover object-center" alt="${item.label}" />`
+                : `<div class="absolute inset-0 w-full h-full">${item.svg}</div>`}
+              <span class="absolute bottom-0 left-0 right-0 bg-[#1a162b]/80 text-[#ffd166] font-pixel text-[6px] sm:text-[7px] py-0.5 text-center leading-tight z-10">
+                ${item.label}
+              </span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          AudioEngine.sfxFlip();
+          card.classList.add('flipped');
+          flipped.push(card);
+
+          if (flipped.length === 2) {
+            locked = true;
+            const [c1, c2] = flipped;
+            if (c1.dataset.id === c2.dataset.id) {
+              setTimeout(() => {
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                AudioEngine.sfxMatch();
+                matchedCount++;
+                document.getElementById('l3-pairs').textContent = matchedCount;
+                flipped = [];
+                locked = false;
+                if (matchedCount === 6) {
+                  AudioEngine.sfxWin();
+                  showLevelWinModal(
+                    '★ LEVEL 3 CLEAR! ★',
+                    'VICTORY!',
+                    `All 6 memories matched, ${config.p2Name}! You unlocked the Scratch Card! ♥`,
+                    'NEXT LEVEL ▶',
+                    startLevel4
+                  );
+                }
+              }, 300);
+            } else {
+              setTimeout(() => {
+                c1.classList.remove('flipped');
+                c2.classList.remove('flipped');
+                flipped = [];
+                locked = false;
+              }, 700);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 9. LEVEL 4: SCRATCH CARD (With Pixel-Art Foil Overlay & Couple Reveal)
+    // =========================================================================
+    function startLevel4() {
+      const canvas = document.getElementById('l4-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.style.opacity = '1';
+      canvas.style.pointerEvents = 'auto';
+
+      // Clear hidden content first so it never flashes before the foil is drawn
+      document.getElementById('l4-pixel-couple').innerHTML = '';
+      document.getElementById('l4-secret-text').textContent = '';
+      document.getElementById('btn-l4-next').classList.add('hidden');
+
+      showScreen('screen-level4', 'LVL 4/4', 75);
+
+      canvas.width = canvas.clientWidth || 340;
+      canvas.height = canvas.clientHeight || 180;
+
+      ctx.globalCompositeOperation = 'source-over';
+      // Draw a cozy pixel-art checkerboard gold foil pattern
+      const tile = 12;
+      for (let y = 0; y < canvas.height; y += tile) {
+        for (let x = 0; x < canvas.width; x += tile) {
+          ctx.fillStyle = ((x / tile + y / tile) % 2 === 0) ? '#ffd166' : '#f4a261';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+      // Corner pixel hearts
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(14, 14, 8, 8);
+      ctx.fillRect(canvas.width - 22, 14, 8, 8);
+      ctx.fillRect(14, canvas.height - 22, 8, 8);
+      ctx.fillRect(canvas.width - 22, canvas.height - 22, 8, 8);
+
+      ctx.fillStyle = '#1a162b';
+      ctx.font = 'bold 12px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCRATCH ME! ♥', canvas.width / 2, canvas.height / 2 + 4);
+
+      // Now safely populate the hidden reveal underneath the opaque foil
+      document.getElementById('l4-pixel-couple').innerHTML = `
+        <div class="w-14 h-16">${createGirl1SVG()}</div>
+        <span class="text-xl mb-5 animate-pulse">💖</span>
+        <div class="w-14 h-16">${createGirl2SVG()}</div>
+      `;
+      document.getElementById('l4-secret-text').textContent = config.scratchMessage;
+
+      let scratching = false;
+      let strokes = 0;
+
+      function scratch(e) {
+        if (!scratching) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+        const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        strokes++;
+        if (strokes > 28) {
+          canvas.style.opacity = '0';
+          canvas.style.pointerEvents = 'none';
+          AudioEngine.sfxWin();
+          triggerConfettiBurst();
+          document.getElementById('btn-l4-next').classList.remove('hidden');
+          showLevelWinModal(
+            '★ LEVEL 4 CLEAR! ★',
+            'VICTORY!',
+            `Surprise revealed! One final boss stands between us and your Christmas letter! ♥`,
+            'VIEW MESSAGE ♥',
+            null
+          );
+        }
+      }
+
+      canvas.onpointerdown = (e) => { scratching = true; scratch(e); };
+      canvas.onpointermove = scratch;
+      window.onpointerup = () => (scratching = false);
+    }
+
+    document.getElementById('btn-l4-next').addEventListener('click', startBoss);
+
+    // =========================================================================
+    // 10. FINAL BOSS: SPACE IMPACT
+    // =========================================================================
+    let bossAnim = null;
+    function startBoss() {
+      showScreen('screen-boss', 'BOSS', 88);
+      const overlay = document.getElementById('boss-overlay');
+      if (overlay) overlay.classList.remove('hidden');
+      const bossTitle = document.getElementById('boss-overlay-title');
+      if (bossTitle) bossTitle.textContent = 'STARLIGHT LOVE';
+      const bossIntro = document.getElementById('boss-intro-names');
+      if (bossIntro) bossIntro.textContent = `Move up/down with arrows, touch-drag, or the buttons below! Shoot love hearts to defeat Grumpy together!`;
+      document.getElementById('boss-hp-text').textContent = '100 / 100';
+      document.getElementById('boss-hp-bar').style.width = '100%';
+      document.getElementById('boss-player-lives').textContent = '♥♥♥♥♥';
+      const canvas = document.getElementById('boss-canvas');
+      if (canvas) {
+        const c = canvas.getContext('2d');
+        if (c) c.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    document.getElementById('btn-boss-start').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      document.getElementById('boss-overlay').classList.add('hidden');
+      runBossBattle();
+    });
+
+    function runBossBattle() {
+      if (bossAnim) cancelAnimationFrame(bossAnim);
+      const canvas = document.getElementById('boss-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth || 340;
+      canvas.height = canvas.clientHeight || 260;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      let playerY = h / 2 - 26;
+      const playerX = 12;
+      let bossY = h / 2 - 28;
+      let bossDir = 2.2;
+      let bossHP = 100;
+      let pLives = 5;
+      let hearts = [];
+      let bolts = [];
+      let tick = 0;
+      let moveUp = false;
+      let moveDown = false;
+
+      document.getElementById('boss-hp-text').textContent = `${bossHP} / 100`;
+      document.getElementById('boss-hp-bar').style.width = '100%';
+      document.getElementById('boss-player-lives').textContent = '♥♥♥♥♥';
+
+      function drawPixelHeart(x, y, size) {
+        const s = size / 5;
+        ctx.fillStyle = '#ff4d6d';
+        ctx.fillRect(x + s, y, s, s);
+        ctx.fillRect(x + 3 * s, y, s, s);
+        ctx.fillRect(x, y + s, 5 * s, s);
+        ctx.fillRect(x + s, y + 2 * s, 3 * s, s);
+        ctx.fillRect(x + 2 * s, y + 3 * s, s, s);
+      }
+
+      function drawPixelBolt(x, y) {
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(x + 6, y, 8, 4);
+        ctx.fillRect(x + 2, y + 4, 10, 4);
+        ctx.fillRect(x + 6, y + 8, 8, 4);
+        ctx.fillRect(x + 2, y + 12, 8, 4);
+      }
+
+      function drawGrumpy(x, y) {
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillRect(x + 4, y, 36, 10);
+        ctx.fillRect(x, y + 8, 44, 28);
+        ctx.fillRect(x + 4, y + 36, 10, 8);
+        ctx.fillRect(x + 30, y + 36, 10, 8);
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(x + 8, y + 16, 8, 8);
+        ctx.fillRect(x + 28, y + 16, 8, 8);
+        ctx.fillStyle = '#1a162b';
+        ctx.fillRect(x + 12, y + 28, 20, 4);
+      }
+
+      const onKeyDown = (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w') moveUp = true;
+        if (e.key === 'ArrowDown' || e.key === 's') moveDown = true;
+      };
+      const onKeyUp = (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w') moveUp = false;
+        if (e.key === 'ArrowDown' || e.key === 's') moveDown = false;
+      };
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+
+      const upBtn = document.getElementById('boss-up-btn');
+      const downBtn = document.getElementById('boss-down-btn');
+      upBtn.onpointerdown = () => (moveUp = true);
+      upBtn.onpointerup = upBtn.onpointerleave = () => (moveUp = false);
+      downBtn.onpointerdown = () => (moveDown = true);
+      downBtn.onpointerup = downBtn.onpointerleave = () => (moveDown = false);
+
+      const onMove = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        if (clientY !== undefined) {
+          playerY = Math.max(0, Math.min(h - 56, clientY - rect.top - 28));
+        }
+      };
+      canvas.onpointermove = onMove;
+      canvas.ontouchmove = onMove;
+
+      function cleanup() {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        if (bossAnim) cancelAnimationFrame(bossAnim);
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        tick++;
+
+        if (moveUp) playerY = Math.max(0, playerY - 5);
+        if (moveDown) playerY = Math.min(h - 56, playerY + 5);
+
+        bossY += bossDir;
+        if (bossY < 6 || bossY > h - 56) bossDir *= -1;
+
+        if (tick % 18 === 0) {
+          hearts.push({ x: playerX + 54, y: playerY + 20 });
+        }
+        if (tick % 48 === 0) {
+          bolts.push({ x: w - 62, y: bossY + 14 });
+        }
+
+        // Player hearts hitting boss
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const ht = hearts[i];
+          ht.x += 6;
+          drawPixelHeart(ht.x, ht.y, 18);
+          if (ht.x > w - 60 && ht.y > bossY && ht.y < bossY + 46) {
+            hearts.splice(i, 1);
+            bossHP = Math.max(0, bossHP - 5);
+            document.getElementById('boss-hp-text').textContent = `${bossHP} / 100`;
+            document.getElementById('boss-hp-bar').style.width = `${bossHP}%`;
+            AudioEngine.sfxCatch();
+            if (bossHP <= 0) {
+              cleanup();
+              AudioEngine.sfxWin();
+              triggerConfettiBurst();
+              showScreen('screen-boss-victory', 'VICTORY', 92);
+              return;
+            }
+          } else if (ht.x > w) {
+            hearts.splice(i, 1);
+          }
+        }
+
+        // Boss bolts hitting players
+        for (let i = bolts.length - 1; i >= 0; i--) {
+          const b = bolts[i];
+          b.x -= 4.2;
+          drawPixelBolt(b.x, b.y);
+          if (b.x < playerX + 50 && b.x > playerX && b.y > playerY && b.y < playerY + 50) {
+            bolts.splice(i, 1);
+            pLives--;
+            AudioEngine.sfxHit();
+            document.getElementById('boss-player-lives').textContent = '♥'.repeat(Math.max(0, pLives)) + '♡'.repeat(Math.max(0, 5 - pLives));
+            if (pLives <= 0) {
+              cleanup();
+              const overlay = document.getElementById('boss-overlay');
+              document.getElementById('boss-overlay-title').textContent = 'OH NO! SO CLOSE ♥';
+              document.getElementById('boss-intro-names').textContent = `You've got this, ${config.p2Name}! Don't give up—let's defeat Grumpy together!`;
+              overlay.classList.remove('hidden');
+              return;
+            }
+          } else if (b.x < -20) {
+            bolts.splice(i, 1);
+          }
+        }
+
+        ctx.drawImage(girl1Img, playerX, playerY, 34, 42);
+        ctx.drawImage(girl2Img, playerX + 18, playerY + 12, 34, 42);
+        drawGrumpy(w - 58, bossY);
+
+        bossAnim = requestAnimationFrame(loop);
+      }
+      bossAnim = requestAnimationFrame(loop);
+    }
+
+    let levelWinCallback = null;
+    function showLevelWinModal(badge, title, text, btnText, onContinue) {
+      document.getElementById('level-win-badge').textContent = badge;
+      document.getElementById('level-win-title').textContent = title;
+      document.getElementById('level-win-text').textContent = text;
+      document.getElementById('btn-level-win-next').textContent = btnText || 'CONTINUE ▶';
+      levelWinCallback = onContinue || null;
+      document.getElementById('modal-level-win').classList.remove('hidden');
+      triggerConfettiBurst();
+    }
+
+    document.getElementById('btn-level-win-next').addEventListener('click', () => {
+      document.getElementById('modal-level-win').classList.add('hidden');
+      if (typeof levelWinCallback === 'function') {
+        const fn = levelWinCallback;
+        levelWinCallback = null;
+        fn();
+      }
+    });
+
+    function triggerConfettiBurst() {
+      const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#fdf6e3', '#a78bfa'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.width = (6 + Math.random() * 6) + 'px';
+        piece.style.height = (6 + Math.random() * 6) + 'px';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3200);
+      }
+    }
+
+    // Hidden Easter Egg Love Notes when tapping either character on Title Screen
+    const loveNotes = [
+      'You make every day feel like Christmas! ♥',
+      'I love your laugh more than anything! 🥰',
+      'Thank you for being my favorite person! 💕',
+      'Forever grateful for you, baby! ✨'
+    ];
+    ['title-char-p1', 'title-char-p2'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        AudioEngine.sfxMatch();
+        const note = loveNotes[Math.floor(Math.random() * loveNotes.length)];
+        document.getElementById('easter-egg-text').textContent = note;
+        document.getElementById('modal-easter-egg').classList.remove('hidden');
+      });
+    });
+    document.getElementById('btn-close-easter-egg').addEventListener('click', () => {
+      document.getElementById('modal-easter-egg').classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 11. STAGE 6: VICTORY, LETTER & SEPARATE SURPRISE QUESTION
+    // =========================================================================
+    let letterTimer = null;
+
+    document.getElementById('btn-victory-next').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      startLetter();
+    });
+
+    function startLetter() {
+      if (letterTimer) {
+        clearInterval(letterTimer);
+        letterTimer = null;
+      }
+      showScreen('screen-letter', 'LETTER', 95);
+      const body = document.getElementById('letter-body');
+      const nextBtn = document.getElementById('btn-letter-next');
+      body.textContent = '';
+      nextBtn.classList.add('hidden');
+
+      let i = 0;
+      const text = config.letterText;
+      letterTimer = setInterval(() => {
+        body.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(letterTimer);
+          letterTimer = null;
+          nextBtn.classList.remove('hidden');
+        }
+      }, 22);
+    }
+
+    document.getElementById('btn-letter-next').addEventListener('click', () => {
+      AudioEngine.sfxCatch();
+      document.getElementById('letter-question').textContent = config.surpriseQuestion;
+      showScreen('screen-question', '♥', 98);
+    });
+
+    const noBtn = document.getElementById('btn-no');
+    const dodgeNo = () => {
+      const dx = (Math.random() - 0.5) * 140;
+      const dy = (Math.random() - 0.5) * 70;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    noBtn.addEventListener('mouseenter', dodgeNo);
+    noBtn.addEventListener('click', dodgeNo);
+
+    document.getElementById('btn-yes').addEventListener('click', () => {
+      AudioEngine.sfxWin();
+      triggerConfettiBurst();
+      showCredits();
+    });
+
+    // =========================================================================
+    // 12. STAGE 7: CREDITS
+    // =========================================================================
+    function showCredits() {
+      showScreen('screen-credits', '', 0);
+      document.getElementById('cred-p1').textContent = config.p1Name;
+      document.getElementById('cred-p2').textContent = config.p2Name;
+      document.getElementById('cred-author').textContent = config.p1Name;
+      document.getElementById('cred-player2').textContent = `${config.p2Name} ♥`;
+
+      // Love Certificate uses the exact date she finishes the game!
+      const now = new Date();
+      document.getElementById('cert-names').textContent = `${config.p1Name.toUpperCase()} & ${config.p2Name.toUpperCase()}`;
+      document.getElementById('cert-date').textContent = now.toLocaleDateString('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      const start = new Date(config.startDate + 'T00:00:00');
+      const days = Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+      document.getElementById('cred-date').textContent = start.toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('cred-days').textContent = `${days.toLocaleString()} days`;
+
+      // Our Song link
+      const songBtn = document.getElementById('btn-our-song');
+      if (config.songUrl && config.songUrl.trim()) {
+        songBtn.href = config.songUrl.trim();
+        songBtn.classList.remove('hidden');
+      } else {
+        songBtn.classList.add('hidden');
+      }
+
+      // Render 3 redeemable Love Coupons
+      const couponsWrap = document.getElementById('credits-coupons');
+      couponsWrap.innerHTML = '';
+      const couponList = (config.coupons && config.coupons.length) ? config.coupons : ['Free Back Massage', 'Unlimited cuddles', 'Coffee or Matcha Date'];
+      couponList.slice(0, 3).forEach((text) => {
+        const btn = document.createElement('button');
+        btn.className = 'retro-card w-full py-2.5 px-3 text-xs font-bold text-[#1a162b] bg-[#fff8e7] border-2 border-[#ffd166] flex items-center justify-between hover:bg-[#ffe5ec] transition';
+        btn.innerHTML = `<span>🎟 ${text}</span><span class="font-pixel text-[8px] text-[#ff4d6d]">TAP</span>`;
+        btn.addEventListener('click', () => {
+          AudioEngine.sfxMatch();
+          btn.classList.add('opacity-75', 'bg-[#d1fae5]');
+          btn.innerHTML = `<span>✔ ${text}</span><span class="font-pixel text-[8px] text-[#059669]">CLAIMED</span>`;
+        });
+        couponsWrap.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 13. CUSTOMIZE EDITOR & EXPORT LOCKED GIFT
+    // =========================================================================
+    const modalEditor = document.getElementById('modal-editor');
+
+    function openEditor() {
+      document.getElementById('ed-p1').value = config.p1Name;
+      document.getElementById('ed-p2').value = config.p2Name;
+      document.getElementById('ed-date').value = config.startDate;
+      document.getElementById('ed-mem1').value = config.memory1Caption;
+      document.getElementById('ed-scratch').value = config.scratchMessage;
+      document.getElementById('ed-letter').value = config.letterText;
+      document.getElementById('ed-question').value = config.surpriseQuestion;
+      document.getElementById('ed-song').value = config.songUrl || '';
+      document.getElementById('ed-password').value = config.password || '';
+      document.getElementById('ed-coupons').value = (config.coupons || ['Free Back Massage', 'Unlimited cuddles', 'Coffee or Matcha Date']).join(', ');
+
+      const defaultMatchLabels = ['Photobooth date', 'Hiking date', 'Road trip w/ kisses', 'Holding Hands', 'Date Night', 'Food Trip'];
+      if (!config.matchLabels) config.matchLabels = [...defaultMatchLabels];
+      for (let i = 0; i < 6; i++) {
+        const lblEl = document.getElementById(`ed-label${i + 1}`);
+        if (lblEl) lblEl.value = config.matchLabels[i] || defaultMatchLabels[i];
+      }
+
+      const quizWrap = document.getElementById('ed-quiz-container');
+      quizWrap.innerHTML = '';
+      config.quiz.forEach((item, idx) => {
+        const box = document.createElement('div');
+        box.className = 'p-2.5 bg-white border-2 border-[#1a162b] rounded space-y-1.5';
+        box.innerHTML = `
+          <label class="block font-bold text-[10px] text-[#ff4d6d]">Q${idx + 1}</label>
+          <input id="ed-q-${idx}" type="text" class="w-full px-2 py-1 border border-[#1a162b] rounded text-xs" value="${item.q.replace(/"/g, '&quot;')}" />
+          <div class="grid grid-cols-2 gap-1.5">
+            ${item.options.map((opt, oi) => `<input id="ed-q-${idx}-o-${oi}" type="text" class="w-full px-2 py-1 border border-[#1a162b]/50 rounded text-[10px]" placeholder="Choice ${oi + 1}" value="${opt.replace(/"/g, '&quot;')}" />`).join('')}
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-[10px] font-bold">Correct:</label>
+            <select id="ed-q-${idx}-ans" class="px-2 py-0.5 border border-[#1a162b] rounded text-[10px]">
+              ${[0,1,2,3].map(oi => `<option value="${oi}" ${item.answer === oi ? 'selected' : ''}>Choice ${oi + 1}</option>`).join('')}
+            </select>
+          </div>
+        `;
+        quizWrap.appendChild(box);
+      });
+
+      modalEditor.classList.remove('hidden');
+    }
+
+    function closeEditor() {
+      modalEditor.classList.add('hidden');
+    }
+
+    function saveEditorFieldsToConfig() {
+      config.p1Name = document.getElementById('ed-p1').value.trim() || 'Mich';
+      config.p2Name = document.getElementById('ed-p2').value.trim() || 'Lili';
+      config.startDate = document.getElementById('ed-date').value || '2026-09-12';
+      config.memory1Caption = document.getElementById('ed-mem1').value;
+      config.scratchMessage = document.getElementById('ed-scratch').value;
+      config.letterText = document.getElementById('ed-letter').value;
+      config.surpriseQuestion = document.getElementById('ed-question').value;
+      config.songUrl = document.getElementById('ed-song').value.trim();
+      config.password = document.getElementById('ed-password').value.trim();
+      const rawCoupons = document.getElementById('ed-coupons').value.split(',').map(s => s.trim()).filter(Boolean);
+      config.coupons = rawCoupons.length ? rawCoupons.slice(0, 3) : ['Free Back Massage', 'Unlimited cuddles', 'Coffee or Matcha Date'];
+
+      const defaultMatchLabels = ['Photobooth date', 'Hiking date', 'Road trip w/ kisses', 'Holding Hands', 'Date Night', 'Food Trip'];
+      config.matchLabels = [0, 1, 2, 3, 4, 5].map(i => {
+        const lblEl = document.getElementById(`ed-label${i + 1}`);
+        return (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : defaultMatchLabels[i];
+      });
+
+      config.quiz.forEach((item, idx) => {
+        const qEl = document.getElementById(`ed-q-${idx}`);
+        if (!qEl) return;
+        item.q = qEl.value.trim() || item.q;
+        item.options = [0,1,2,3].map(oi => document.getElementById(`ed-q-${idx}-o-${oi}`).value.trim() || item.options[oi]);
+        item.answer = parseInt(document.getElementById(`ed-q-${idx}-ans`).value, 10) || 0;
+      });
+    }
+
+    // Convert uploaded photos into retro pixel art automatically
+    function pixelateDataUrl(dataUrl, callback) {
+      const img = new Image();
+      img.onload = () => {
+        const targetW = 64;
+        const targetH = Math.max(48, Math.round((img.height / img.width) * targetW));
+        const off = document.createElement('canvas');
+        off.width = targetW;
+        off.height = targetH;
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(img, 0, 0, targetW, targetH);
+
+        const out = document.createElement('canvas');
+        out.width = targetW * 4;
+        out.height = targetH * 4;
+        const ctx = out.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, 0, 0, out.width, out.height);
+        callback(out.toDataURL('image/png'));
+      };
+      img.src = dataUrl;
+    }
+
+    function bindPhotoUpload(inputId, clearId, photoIdx) {
+      const input = document.getElementById(inputId);
+      input.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          config.photos[photoIdx] = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById(clearId).addEventListener('click', () => {
+        config.photos[photoIdx] = null;
+        input.value = '';
+      });
+    }
+    bindPhotoUpload('ed-photo0', 'btn-clear-photo0', 0);
+    bindPhotoUpload('ed-photo1', 'btn-clear-photo1', 1);
+    bindPhotoUpload('ed-photo2', 'btn-clear-photo2', 2);
+    bindPhotoUpload('ed-photo3', 'btn-clear-photo3', 3);
+    bindPhotoUpload('ed-photo4', 'btn-clear-photo4', 4);
+    bindPhotoUpload('ed-photo5', 'btn-clear-photo5', 5);
+    bindPhotoUpload('ed-photo6', 'btn-clear-photo6', 6);
+
+    document.getElementById('btn-open-editor-top').addEventListener('click', openEditor);
+    document.getElementById('btn-customize-title').addEventListener('click', openEditor);
+    document.getElementById('btn-close-editor').addEventListener('click', closeEditor);
+    document.getElementById('btn-lock-editor').addEventListener('click', () => {
+      saveEditorFieldsToConfig();
+      saveConfig();
+      updateTitleSubtitle();
+      disableEditorButtons();
+      closeEditor();
+      checkPasswordGate();
+    });
+
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      saveConfig();
+      openEditor();
+      updateTitleSubtitle();
+    });
+
+    document.getElementById('btn-export-gift').addEventListener('click', () => {
+      saveEditorFieldsToConfig();
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace(
+        'const BAKED_CONFIG = null;',
+        `const BAKED_CONFIG = ${JSON.stringify(config)};`
+      );
+      const blob = new Blob([fullHtml], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-save-editor').addEventListener('click', () => {
+      saveEditorFieldsToConfig();
+      saveConfig();
+      updateTitleSubtitle();
+      closeEditor();
+      AudioEngine.sfxWin();
+      showScreen('screen-title', '', 0);
+    });
+  </script>
+</body>
+</html>
